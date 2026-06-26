@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <meta name="author" content="Ernesto Ruas">
+    <title>Cadastro de Usuários</title>
+    
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <div class="header">
+        Bem vindo: <strong>{{ session['usuario_nome'] }}</strong>
+    </div>
+
+    <div style="background-color: #fff; padding: 10px; border: 1px solid #ddd; margin-bottom: 20px; border-radius: 4px;">
+        <strong>Menu:</strong>
+        <button style="background-color: #ccc; cursor: default;" disabled>👥 Usuários</button>
+        <button onclick="location.href='/lancamentos'">💰 Fluxo de Caixa</button>
+    </div> 
+
+    <div class="titulo">Cadastro de Usuários</div>
+
+    <div class="filtro-box">
+        <form action="/usuarios/buscar" method="GET">
+            <label>Buscar usuário por Nome/Login ou Sequencial:</label> 
+            <input type="text" name="busca_termo" style="padding: 5px;">
+            <button type="submit">Buscar</button>
+        </form>
+    </div>
+
+    <div class="form-rodape" style="margin-top: 10px; margin-bottom: 20px; display: block;">
+        <form action="/cadastrar_usuario" method="POST" style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+            <label>Nome*</label> 
+            <input type="text" name="nome" required style="width: 200px;">
+            
+            <label>Login*</label> 
+            <input type="text" name="usuario" required style="width: 150px;">
+            
+            <label>CPF*</label> 
+            <input type="text" name="cpf" required style="width: 120px;">
+            
+            <label>Perfil*:</label> 
+            <label><input type="radio" name="tipo" value="ADM" required> ADM</label>
+            <label><input type="radio" name="tipo" value="USU"> USU</label>
+            
+            <button type="submit" style="background-color: #007bff; color: white; margin-left: auto;">Incluir</button>
+        </form>
+    </div>
+
+    <div style="border-top: 2px solid #ccc; padding-top: 10px;">
+        <div style="text-align: center; font-weight: bold; margin-bottom: 10px; color: #555;">Universidade Santa Cecilia</div>
+        
+        <table class="tabela-caixa"> 
+            <thead>
+                <tr>
+                    <th>Seq.</th>
+                    <th>Nome</th>
+                    <th>Login</th>
+                    <th>Senha</th>
+                    <th>Perfil</th>
+                    <th>CPF</th>
+                    {% if session.get('usuario_tipo') == 'ADM' %}
+                        <th class="col-centro">Ações</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in lista_usuarios %}
+                <tr>
+                    <td>{{ "%04d" % u.id }}</td>
+                    
+                    <td>
+                        {% if u.nome %}
+                            {{ u.nome }}
+                        {% else %}
+                            {{ u.username }}
+                        {% endif %}
+                    </td>
+
+                    <td>{{ u.username }}</td>
+                    
+                    <td style="color: #666; font-style: italic;">
+                        {% if u.primeiro_acesso == 1 %}
+                            {{ u.cpf }}
+                        {% else %}
+                            Já trocada
+                        {% endif %}
+                    </td>
+                    
+                    <td>{{ u.tipo }}</td>
+                    <td>{{ u.cpf }}</td>
+                    
+                    {% if session.get('usuario_tipo') == 'ADM' %}
+                        <td class="col-centro">
+                            <a href="/usuarios/editar/{{ u.id }}" style="text-decoration: none;" title="Editar">✏️</a>
+                            <a href="javascript:void(0)" onclick="confirmarExclusao('{{ u.id }}')" style="text-decoration: none; margin-left: 10px;" title="Excluir">🗑️</a>
+                        </td>
+                    {% endif %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="botoes-finais">
+        <button onclick="location.href='/logout'" style="background-color: #dc3545; color: white; border: none;">Sair</button>
+    </div>
+
+    <script>
+        function confirmarExclusao(userId) {
+            if (confirm("Tem certeza que deseja excluir este usuário?")) {
+                window.location.href = "/usuarios/excluir/" + userId;
+            }
+        }
+    </script>
+</body>
+</html>

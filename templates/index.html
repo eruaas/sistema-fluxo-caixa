@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <meta name="author" content="Ernesto Ruas">
+    
+    <title>Login - Projeto Livro Caixa</title>
+    
+    <link rel="stylesheet" href="{{ url_for('static', filename='login.css') }}">
+</head>
+<body>
+
+    <main class="login-card">
+        <section>
+            <h1>Projeto Livro Caixa</h1>
+            <p>Faça login para continuar</p>
+
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="erro">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form action="/login" method="post">
+                <div class="form-group">
+                    <label for="usuario">Usuário:</label>
+                </div>
+                <input type="text" id="usuario" name="usuario" placeholder="Digite seu usuário" required>
+
+                <div class="form-group">
+                    <label for="senha">Senha:</label>
+                </div>
+                <input type="password" id="senha" name="senha" placeholder="Digite sua senha" required>
+
+                <button type="submit">Entrar</button>
+            </form>
+            
+        </section>
+    </main>
+
+</body>
+</html>

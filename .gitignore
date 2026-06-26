@@ -1,0 +1,11 @@
+# Arquivos de sistema e cache
+__pycache__/
+*.pyc
+
+# Banco de dados (NUNCA sobe pro GitHub por segurança)
+*.db
+
+# Variáveis de ambiente (Segurança máxima)
+.env
+.venv
+env/

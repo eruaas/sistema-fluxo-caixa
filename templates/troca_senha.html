@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <meta name="author" content="Ernesto Ruas">
+    
+    <title>Troca de Senha - Universidade Santa Cecilia</title>
+    
+    <link rel="stylesheet" href="{{ url_for('static', filename='login.css') }}">
+</head>
+<body>
+
+    <main class="login-card">
+        <section>
+            <h1>Troca de Senha</h1>
+            <p>Defina sua nova senha de acesso.</p>
+
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="erro">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form action="/executar_troca" method="post">
+                
+                <div class="form-group">
+                    <label for="usuario">Usuário:</label>
+                </div>
+                <input type="text" id="usuario" name="usuario" value="{{ username }}" readonly style="background-color: #eee; color: #555; cursor: not-allowed;">
+
+                <div class="form-group">
+                    <label for="nova_senha">Nova Senha:</label>
+                </div>
+                <input type="password" id="nova_senha" name="nova_senha" placeholder="Digite a nova senha" required>
+
+                <div class="form-group">
+                    <label for="confirmar_senha">Confirmar Nova Senha:</label>
+                </div>
+                <input type="password" id="confirmar_senha" name="confirmar_senha" placeholder="Repita a nova senha" required>
+
+                <button type="submit">Trocar Senha!</button>
+                
+                <div style="margin-top: 15px; font-size: 14px;">
+                    <a href="/logout" style="color: #666; text-decoration: none;">Cancelar e Sair</a>
+                </div>
+            </form>
+            
+        </section>
+    </main>
+
+</body>
+</html>

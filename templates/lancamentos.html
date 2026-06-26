@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Fluxo de Caixa - Universidade Santa Cecilia</title>
+    
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <div class="header">
+        Bem vindo: <strong>{{ session['usuario_nome'] }}</strong>
+    </div>
+
+    <div style="background-color: #fff; padding: 10px; border: 1px solid #ddd; margin-bottom: 20px; border-radius: 4px;">
+        <strong>Menu:</strong>
+        <button onclick="location.href='/usuarios'">👥 Usuários</button>
+        <button style="background-color: #ccc; cursor: default;" disabled>💰 Fluxo de Caixa</button>
+    </div>
+
+    <div class="titulo">Fluxo de Caixa</div>
+
+    <div class="filtro-box">
+        <form action="/lancamentos" method="GET">
+            <label>Selecione o período:</label>
+            <select name="periodo" onchange="this.form.submit()" style="padding: 5px;">
+                <option value="2026-01" {% if periodo_atual=='2026-01' %}selected{% endif %}>Janeiro/2026</option>
+                <option value="2026-02" {% if periodo_atual=='2026-02' %}selected{% endif %}>Fevereiro/2026</option>
+                <option value="2026-03" {% if periodo_atual=='2026-03' %}selected{% endif %}>Março/2026</option>
+                <option value="2025-12" {% if periodo_atual=='2025-12' %}selected{% endif %}>Dezembro/2025</option>
+            </select>
+            <button type="submit">Filtrar</button>
+        </form>
+        <span>Situação: <strong style="color: green;">Aberto</strong></span>
+    </div>
+
+    <div style="border-top: 2px solid #ccc; padding-top: 5px;">
+        <div style="text-align: center; font-weight: bold; margin-bottom: 10px; color: #555;">Universidade Santa Cecilia</div>
+
+        <table class="tabela-caixa">
+            <thead>
+                <tr>
+                    <th>Seq.</th>
+                    <th>Descrição</th>
+                    <th>Responsável</th>
+                    <th class="col-valor">Crédito</th>
+                    <th class="col-valor">Débito</th>
+                    <th class="col-centro">Data</th>
+                    <th class="col-valor">Saldo</th>
+
+                    {% if session.get('usuario_tipo')|upper == 'ADM' %}
+                    <th class="col-centro">Ações</th>
+                    {% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                <tr style="background-color: #f0f0f0; font-weight: bold; color: #555;">
+                    <td></td>
+                    <td>Valor Transportado do mês anterior</td>
+                    <td></td>
+                    <td class="col-valor"></td>
+                    <td class="col-valor"></td>
+                    <td class="col-centro"></td>
+                    <td class="col-valor">{{ "%.2f"|format(saldo_anterior) }}</td>
+                    
+                    {% if session.get('usuario_tipo')|upper == 'ADM' %}
+                        <td></td>
+                    {% endif %}
+                </tr>
+
+                {% for l in lancamentos %}
+                <tr>
+                    <td>{{ "%04d" % l.id }}</td>
+                    <td>{{ l.descricao }}</td>
+                    <td>{{ l.responsavel }}</td>
+                    
+                    <td class="col-valor" style="color: blue;">
+                        {% if l.tipo == 'C' %}{{ "%.2f"|format(l.valor) }}{% endif %}
+                    </td>
+                    <td class="col-valor" style="color: red;">
+                        {% if l.tipo == 'D' %}{{ "%.2f"|format(l.valor) }}{% endif %}
+                    </td>
+                    
+                    <td class="col-centro">{{ l.data_formatada }}</td>
+                    
+                    <td class="col-valor" style="font-weight: bold;">{{ "%.2f"|format(l.saldo_acumulado) }}</td>
+
+                    {% if session.get('usuario_tipo')|upper == 'ADM' %}
+                        <td class="col-centro">
+                            <a href="javascript:void(0)" onclick="confirmarExclusaoLancamento('{{ l.id }}')" style="text-decoration: none;" title="Excluir">🗑️</a>
+                        </td>
+                    {% endif %}
+                </tr>
+                {% endfor %}
+
+            </tbody>
+        </table>
+    </div>
+
+    <form action="/lancar" method="POST">
+        <div class="form-rodape">
+            <label>Descrição*</label>
+            <input type="text" name="descricao" required style="flex-grow: 1;" placeholder="Ex: Compra de material...">
+
+            <label>Débito*</label> <input type="radio" name="tipo" value="D" required>
+            <label>Crédito*</label> <input type="radio" name="tipo" value="C">
+
+            <label>Valor*</label>
+            <input type="number" step="0.01" name="valor" required style="width: 100px;">
+
+            <button type="submit">Lançar</button>
+        </div>
+    </form>
+
+    <div class="botoes-finais">
+        <button onclick="alert('Funcionalidade futura!')">Fechar Período</button>
+        <button onclick="location.href='/logout'" style="background-color: #dc3545; color: white; border: none;">Sair</button>
+    </div>
+
+    <script>
+        function confirmarExclusaoLancamento(id) {
+            if (confirm("ATENÇÃO: Ao excluir este lançamento, todo o saldo posterior será recalculado. Tem certeza?")) {
+                window.location.href = "/lancamentos/excluir/" + id;
+            }
+        }
+    </script>
+</body>
+</html>
