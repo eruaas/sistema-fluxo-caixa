@@ -43,7 +43,7 @@ Siga os passos abaixo para executar o sistema na sua máquina:
 
 ### 1. Clone o repositório
 ```bash
-git clone [https://github.com/SEU_USUARIO/sistema-fluxo-caixa.git](https://github.com/SEU_USUARIO/sistema-fluxo-caixa.git)
+git clone https://github.com/eruaas/sistema-fluxo-caixa.git
 cd sistema-fluxo-caixa
 
 ```
@@ -103,8 +103,8 @@ Acesse no seu navegador: `http://127.0.0.1:5000`
 
 Após rodar o script de banco de dados, utilize as seguintes credenciais para o primeiro acesso:
 
-* **Login:** `admin`
-* **Senha:** `12345678900`
+* **Login de demonstração:** `admin`
+* **Senha de demonstração:** `12345678900`
 
 ---
 
